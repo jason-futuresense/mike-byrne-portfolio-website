@@ -1,0 +1,958 @@
+/*
+  Mike Byrne — Minimal, photography-forward static site
+  Notes:
+  - Keep sections simple and predictable
+  - Carousel is "conveyor" style (JS handles looping)
+*/
+
+:root{
+  --text: #ffffff;
+  --overlay: rgba(0,0,0,.38);
+}
+
+*{ box-sizing: border-box; }
+
+html, body{
+  margin: 0;
+  padding: 0;
+}
+
+html{ scroll-behavior: smooth; }
+
+body{
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+  color: var(--text);
+  background: #fff;
+}
+
+/* =====================
+   HERO (80% viewport)
+   ===================== */
+
+/* =====================
+   HOME TOP BAR
+   ===================== */
+
+.homeHead{
+  position: sticky;
+  top: 0;
+  z-index: 1001;
+  background: #000;
+  color: #fff;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+
+.homeHead__inner{
+  max-width: none;
+  margin: 0 auto;
+  padding: 16px 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.homeBrand{
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.homeBrand:focus-visible{ outline: 2px solid rgba(255,255,255,.6); outline-offset: 4px; }
+
+/* Slightly smaller headline for the top bar (reads better on all screens) */
+.homeHead .hero__title{
+  font-size: clamp(26px, 3.2vw, 46px);
+  line-height: 1;
+}
+.homeHead .hero__subtitle{
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+@media (max-width: 768px){
+  .homeHead__inner{ padding: 14px 20px; }
+  .homeHead .hero__title{ font-size: 30px; }
+  .homeHead .hero__subtitle{ font-size: 11px; letter-spacing: 1.8px; }
+}
+
+.homeHead__left{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Keep the exact home hero type scale, but remove the shadow for the bar */
+.homeHead .hero__title{
+  text-shadow: none;
+}
+
+.homeHead .hero__subtitle{
+  margin-top: 10px;
+  font-weight: 400; /* normal */
+  opacity: 0.92;
+}
+
+.homeHead__right{
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 44px;
+}
+
+.hero{
+  position: relative;
+  height: 80vh;
+  min-height: 520px;
+  width: 100%;
+  background: none;
+  overflow: hidden;
+}
+
+/* Hero image (straight, "normal" fit) */
+.hero::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("assets/hero.png");
+  background-position: center 58%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transform: none;
+  z-index: 0;
+}
+
+.hero__overlay{
+  position: absolute;
+  inset: 0;
+  background: var(--overlay);
+  z-index: 1;
+}
+
+.hero__content{
+  position: absolute;
+  left: clamp(18px, 5vw, 70px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+
+.hero__title{
+  margin: 0;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  font-size: clamp(44px, 6vw, 84px);
+  text-transform: uppercase;
+  text-shadow: 0 18px 40px rgba(0,0,0,.35);
+}
+
+.hero__subtitle{
+  margin-top: 12px;
+  font-size: clamp(12px, 1.4vw, 16px);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.hero__hint{
+  position: absolute;
+  left: clamp(18px, 5vw, 70px);
+  bottom: 22px;
+  z-index: 2;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.hero__hint::after{
+  content: "";
+  display: block;
+  width: 1px;
+  height: 24px;
+  background: rgba(255,255,255,.75);
+  margin-top: 10px;
+}
+
+/* =====================
+   PAGE PLACEHOLDER
+   ===================== */
+
+.page{ color: #000; }
+
+.placeholder{
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 36px 18px 80px;
+  font-size: 16px;
+  color: #111;
+}
+
+.placeholder p{
+  margin: 0;
+  opacity: 0.7;
+}
+
+/* =====================
+   MAP SECTION (Leaflet + OSM-derived grayscale tiles)
+   ===================== */
+
+.mapwrap{
+  background: #fff;
+  color: #000;
+  padding: 46px 0 32px;
+}
+
+.maphead{
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 18px 14px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.maptitle{
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.maplink{
+  color: #000;
+  text-decoration: none;
+  border-bottom: 1px solid #e8e8e8;
+  padding-bottom: 2px;
+}
+
+.maplink:hover{ border-bottom-color: #000; }
+
+.map{
+  width: 100%;
+  height: 60vh;
+  min-height: 420px;
+  max-height: 760px;
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid #efefef;
+  border-bottom: 1px solid #efefef;
+  background: #f7f7f7;
+}
+
+/* Leaflet map container fills the map section */
+.leafletMap{
+  position: absolute;
+  inset: 0;
+}
+
+/* Keep attribution subtle */
+.map .leaflet-control-attribution{
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+/* Custom map labels
+   Rendered as non-interactive Leaflet divIcon markers.
+   Keep these subtle + familiar (OSM-like), and avoid clutter. */
+.mapLabel{
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  color: rgba(25,25,25,.72);
+  text-shadow: 0 1px 2px rgba(255,255,255,.92);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  line-height: 1.1;
+
+  /* Center the label on its lat/lng, like typical map labels */
+  transform: translate(-50%, -50%);
+}
+
+.mapLabel--city{
+  font-size: 16px;
+  font-weight: 750;
+  color: rgba(20,20,20,.82);
+  letter-spacing: .02em;
+}
+
+.mapLabel--region{
+  font-size: 12px;
+  font-weight: 650;
+  color: rgba(25,25,25,.65);
+}
+
+/* =====================
+   PROPERTY ROW
+   ===================== */
+
+.propertyRow{
+  background: #fff;
+  color: #000;
+}
+
+.propertyRow__inner{
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 42px 18px 56px;
+  border-bottom: 1px solid #efefef;
+
+  /* Alignment rail for arrows + meta (keeps everything on the same vertical rails) */
+  --rail-pad: 64px;
+}
+
+@media (max-width: 820px){
+  .propertyRow__inner{ --rail-pad: 44px; }
+}
+
+@media (max-width: 520px){
+  .propertyRow__inner{ --rail-pad: 32px; }
+}
+
+/* =====================
+   CAROUSEL (infinite loop)
+   ===================== */
+
+.carouselLoop{
+  position: relative;
+  padding-left: var(--rail-pad);
+  padding-right: var(--rail-pad);
+}
+
+.carouselLoop__viewport{
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.carouselLoop__track{
+  display: flex;
+  gap: 12px;
+  padding: 2px;
+  align-items: center;
+  will-change: transform;
+}
+
+/* Tiles */
+.shot{
+  flex: 0 0 340px;              /* default medium */
+  height: 280px;
+  background: #f3f3f3;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #ededed;
+}
+
+/* Width variants */
+.shot--s{ flex-basis: 260px; }
+.shot--m{ flex-basis: 320px; }
+.shot--l{ flex-basis: 420px; }
+.shot--xl{ flex-basis: 520px; }
+
+/* Height variant (optional) */
+.shot--tall{ height: 330px; }
+
+@media (max-width: 820px){
+  .shot{
+    height: 240px;
+    flex-basis: 78vw;
+  }
+  .shot--tall{ height: 280px; }
+}
+
+.shot img{
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* Arrows */
+.carouselLoop__btn{
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid #e8e8e8;
+  background: #fff;
+  color: #000;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+}
+
+.carouselLoop__btn span{
+  font-size: 20px;
+  line-height: 1;
+}
+
+.carouselLoop__btn:hover{ border-color: #000; }
+
+.carouselLoop__btn--left{ left: 0; }
+.carouselLoop__btn--right{ right: 0; }
+
+@media (max-width: 820px){
+  .carouselLoop__btn{
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* =====================
+   PROPERTY META
+   ===================== */
+
+.propertyMeta{
+  margin-top: 16px;
+  padding-left: var(--rail-pad);
+  padding-right: var(--rail-pad);
+}
+
+.propertyMeta__top{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.propertyAddr{
+  margin: 0;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  font-size: clamp(22px, 3vw, 32px);
+}
+
+.propertyMeta__sub{ margin-top: 8px; }
+
+.propertyLine{
+  font-size: 14px;
+  color: rgba(0,0,0,.75);
+  line-height: 1.35;
+  margin: 3px 0;
+}
+
+/* Redfin icon link */
+.redfinLink{
+  flex: 0 0 auto;
+  text-decoration: none;
+  color: #000;
+}
+
+.redfinIcon{
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid #e8e8e8;
+}
+
+.redfinIcon img{
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.redfinLink:hover .redfinIcon{ border-color: #000; }
+
+/* =====================
+   GLOBAL NAV (Hamburger + slide-in panel)
+   ===================== */
+
+.hamburger{
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0,0,0,.22);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  z-index: 1200;
+}
+
+/* When the hamburger is slotted into the home header bar */
+.homeHead .hamburger{
+  position: static;
+  top: auto;
+  right: auto;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.hamburger span{
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: #fff;
+  display: block;
+}
+
+.hamburger:focus-visible{
+  outline: 2px solid rgba(255,255,255,.85);
+  outline-offset: 3px;
+}
+
+.navOverlay{
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+  z-index: 1100;
+}
+
+.navPanel{
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100vh;
+  width: 340px;
+  max-width: 86vw;
+  background: #fff;
+  color: #000;
+  transform: translateX(100%);
+  transition: transform 240ms ease;
+  z-index: 1150;
+  box-shadow: -24px 0 64px rgba(0,0,0,.22);
+}
+
+.navOpen .navOverlay{
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.navOpen .navPanel{
+  transform: translateX(0%);
+}
+
+.navPanel__inner{
+  padding: 22px 20px;
+}
+
+.navPanel__top{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.navPanel__title{
+  font-size: 12px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  opacity: .75;
+}
+
+.navPanel__close{
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid #e8e8e8;
+  background: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.navPanel__close:hover{ border-color: #000; }
+
+.navPanel__links{
+  margin-top: 18px;
+  display: grid;
+  gap: 10px;
+}
+
+.navPanel__link{
+  color: #000;
+  text-decoration: none;
+  padding: 10px 2px;
+  border-bottom: 1px solid #efefef;
+}
+
+.navPanel__link:hover{ border-bottom-color: #000; }
+
+/* =====================
+   DIRECTORY PAGE
+   ===================== */
+
+.dirWrap{
+  background: #fff;
+  color: #000;
+  min-height: 100vh;
+}
+
+.dirHead{
+  background: #000;
+  color: #fff;
+  padding: 56px 18px 20px;
+}
+
+.dirHead__inner{
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.dirTitle{
+  margin: 0;
+Rpx;
+  letter-spacing: .04em;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.dirBrand{Lpx;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  opacity: .85;
+  padding-top: 4px;
+  white-space: nowrap;
+}
+
+.dirNote{
+  margin: 10px 0 0;
+Mpx;
+  line-height: 1.35;
+}
+
+.dirNote--light{ color: rgba(255,255,255,.82); }
+
+.dirBody{
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 26px 18px 70px;
+}
+
+.dirGroup{
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid #efefef;
+}
+
+.dirGroupTitle{
+  margin: 0 0 10px;
+Lpx;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: rgba(0,0,0,.7);
+}
+
+.dirList{
+  display: grid;
+  gap: 10px;
+}
+
+.dirRow{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dirLink{
+  color: #000;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+Ppx;
+  letter-spacing: -0.01em;
+}
+
+.dirLink:hover{ opacity: .85; }
+
+.dirRow .redfinIcon{ width: 38px; height: 38px; padding: 7px; }
+
+/* =====================
+   PROPERTY PAGE
+   ===================== */
+
+.propertyPage{
+  background: #fff;
+  color: #000;
+}
+
+.propertyHero{
+  position: sticky;
+  top: 0;
+  height: 30vh;
+  min-height: 220px;
+  max-height: 360px;
+  width: 100%;
+  overflow: hidden;
+  background: #111;
+  z-index: 900;
+}
+
+.propertyHero::before{
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--property-hero);
+  background-size: cover;
+  background-position: center;
+  filter: saturate(0.95);
+  transform: scale(1.02);
+}
+
+.propertyHero::after{
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.42);
+}
+
+.propertyHero__content{
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.propertyHero__row{
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.propertyHero__title{
+  margin: 0;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-size: clamp(26px, 3.2vw, 42px);
+  color: #fff;
+}
+
+.propertyHero__meta{
+  margin-top: 2px;
+  font-size: 14px;
+  color: rgba(255,255,255,.85);
+}
+
+.propertyHero__lines{
+  font-size: 14px;
+  color: rgba(255,255,255,.85);
+  display: grid;
+  gap: 3px;
+}
+
+.backLink{
+  color: #000;
+  text-decoration: none;
+  border-bottom: 1px solid #e8e8e8;
+  padding-bottom: 2px;
+}
+
+.backLink:hover{ border-bottom-color: #000; }
+
+.backLink--light{
+  color: rgba(255,255,255,.92);
+  border-bottom-color: rgba(255,255,255,.35);
+  width: fit-content;
+}
+
+.backLink--light:hover{ border-bottom-color: #fff; }
+
+.propertyHero .redfinIcon{
+  border-color: rgba(255,255,255,.28);
+  background: rgba(0,0,0,.18);
+}
+
+.propertyHero .redfinLink:hover .redfinIcon{ border-color: #fff; }
+
+.propertyPage__inner{
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 26px 18px 70px;
+}
+
+/* Grid gallery */
+.galleryGrid{
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 12px;
+}
+
+.galleryItem{
+  grid-column: span 4;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 12px;
+  overflow: hidden;
+  display: block;
+}
+
+.galleryItem img{
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  aspect-ratio: 4 / 3;
+}
+
+.galleryItem--s{ grid-column: span 3; }
+.galleryItem--m{ grid-column: span 4; }
+.galleryItem--l{ grid-column: span 6; }
+.galleryItem--xl{ grid-column: span 8; }
+
+@media (max-width: 920px){
+  .galleryItem{ grid-column: span 6; }
+  .galleryItem--s{ grid-column: span 6; }
+  .galleryItem--m{ grid-column: span 6; }
+  .galleryItem--l{ grid-column: span 12; }
+  .galleryItem--xl{ grid-column: span 12; }
+}
+
+@media (max-width: 560px){
+  .galleryGrid{ grid-template-columns: repeat(6, 1fr); }
+  .galleryItem{ grid-column: span 6; }
+  .galleryItem img{ aspect-ratio: 3 / 2; }
+}
+
+/* Lightbox */
+.lbOpen{ overflow: hidden; }
+
+.lightbox{
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.lightbox.isOpen{ display: flex; }
+
+.lightbox__overlay{
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+}
+
+.lightbox__dialog{
+  position: relative;
+  z-index: 2;
+  width: min(1100px, 92vw);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox__frame{
+  position: relative;
+  /* Fixed frame so nav arrows stay in the same place across images */
+  width: min(1100px, 92vw);
+  height: 86vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.lightbox__img{
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 12px;
+  box-shadow: 0 30px 90px rgba(0,0,0,.45);
+}
+
+.lightbox__close{
+  position: absolute;
+  top: -48px;
+  right: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.28);
+  background: rgba(0,0,0,.45);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.lightbox__close:hover{ border-color: #fff; }
+
+.lightbox__nav{
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.28);
+  background: rgba(0,0,0,.45);
+  color: #fff;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.lightbox__nav:hover{ border-color: #fff; }
+
+.lightbox__nav--prev{ left: -56px; }
+.lightbox__nav--next{ right: -56px; }
+
+@media (max-width: 520px){
+  .lightbox__nav--prev{ left: 8px; }
+  .lightbox__nav--next{ right: 8px; }
+  .lightbox__close{ top: 8px; right: 8px; }
+}
+
+
+/* Make property address clickable on the homepage without changing the look */
+.propertyAddrLink{
+  color: inherit;
+  text-decoration: none;
+}
+
+.propertyAddrLink:hover{
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Property List: make MIKE BYRNE clickable without changing style */
+.dirBrandLink{ color:#fff; text-decoration:none; }
+.dirBrandLink:hover{ text-decoration:underline; }

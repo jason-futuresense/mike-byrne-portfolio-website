@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Property List — Mike Byrne</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="dirWrap" data-base="">
+  <header class="dirHead" aria-label="Property list header">
+    <div class="dirHead__inner">
+      <div class="dirHead__left">
+        <h1 class="dirTitle">PROPERTY LIST</h1>
+        <p class="dirNote dirNote--light">Organized by neighborhood. Click an address to view the full gallery.</p>
+      </div>
+      <a class="dirBrand dirBrandLink" href="index.html" aria-label="Back to home">MIKE BYRNE</a>
+    </div>
+  </header>
+
+  <main class="dirBody">
+    <div id="dirRoot" aria-label="Property list"></div>
+    <noscript>
+      <p class="dirNote dirNote--light">JavaScript is required to render the property list.</p>
+    </noscript>
+  </main>
+
+  <script src="data/properties.js"></script>
+  <script src="nav.js"></script>
+  <script>
+    (function renderDirectory(){
+      const root = document.getElementById('dirRoot');
+      if (!root) return;
+
+      const base = (document.body && document.body.dataset && document.body.dataset.base) ? document.body.dataset.base : '';
+      const withBase = (p) => base + p;
+
+      const props = (window.BYRNE_PROPERTIES || []).slice();
+      if (!props.length){
+        root.innerHTML = '<p class="dirNote dirNote--light">No properties yet.</p>';
+        return;
+      }
+
+      props.sort((a,b) => {
+        const na = (a.neighborhood || '').toLowerCase();
+        const nb = (b.neighborhood || '').toLowerCase();
+        if (na < nb) return -1;
+        if (na > nb) return 1;
+        return a.address.localeCompare(b.address);
+      });
+
+      const groups = new Map();
+      props.forEach((p) => {
+        const k = p.neighborhood || 'Other';
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(p);
+      });
+
+      const sections = [];
+      for (const [neighborhood, list] of groups.entries()){
+        const rows = list.map((p) => {
+          const href = withBase(`properties/${p.slug}.html`);
+          const redfin = p.redfinUrl || '#';
+          return `
+            <div class="dirRow">
+              <a class="dirLink" href="${href}">${p.address}</a>
+              <a class="redfinLink" href="${redfin}" target="_blank" rel="noopener" aria-label="Open Redfin listing">
+                <span class="redfinIcon" aria-hidden="true"><img src="assets/redfin-r.png" alt="" /></span>
+              </a>
+            </div>
+          `;
+        }).join('');
+
+        sections.push(`
+          <section class="dirGroup" aria-label="${neighborhood}">
+            <h2 class="dirGroupTitle">${neighborhood}</h2>
+            <div class="dirList">${rows}</div>
+          </section>
+        `);
+      }
+
+      root.innerHTML = sections.join('');
+    })();
+  </script>
+</body>
+</html>

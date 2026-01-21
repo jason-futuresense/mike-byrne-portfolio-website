@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mike Byrne.</title>
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Leaflet (map) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+</head>
+<body data-base="">
+  <div id="top" aria-hidden="true"></div>
+  <!-- Top bar (future-proof across hero images + devices) -->
+  <header class="homeHead" aria-label="Home header">
+    <div class="homeHead__inner">
+      <a class="homeHead__left homeBrand" href="#top" aria-label="Back to top">
+        <div class="hero__title">Mike Byrne.</div>
+        <div class="hero__subtitle">PHILADELPHIA REAL ESTATE PORTFOLIO</div>
+      </a>
+      <div class="homeHead__right" data-byrne-hamburger-slot aria-label="Menu"></div>
+    </div>
+  </header>
+
+  <header class="hero hero--imageOnly" role="banner" aria-label="Welcome">
+    <div class="hero__overlay" aria-hidden="true"></div>
+    <div class="hero__hint" aria-hidden="true">Scroll</div>
+  </header>
+
+  <section class="mapwrap" id="map" aria-label="Map">
+    <div class="maphead">
+      <h2 class="maptitle">Philadelphia</h2>
+      <!-- Replace this with your Google My Maps link once it exists -->
+      <a class="maplink" href="https://www.google.com/maps/d/u/0/edit?mid=1PJVItgJsaa6ligs8KgHsovXoH97XKuE&usp=sharing" target="_blank" rel="noopener">Open Google Maps ↗</a>
+    </div>
+
+    <div class="map">
+      <div id="leafletMap" class="leafletMap" aria-label="Map of Philadelphia"></div>
+    </div>
+  </section>
+
+  <section class="propertyRow" id="p-2139-bainbridge" aria-label="Property">
+    <div class="propertyRow__inner">
+            <div class="carouselLoop" aria-label="Property photo carousel">
+        <button class="carouselLoop__btn carouselLoop__btn--left" type="button" aria-label="Previous photos" data-carousel-loop="carousel-2139">
+          <span aria-hidden="true">‹</span>
+        </button>
+
+        <div class="carouselLoop__viewport" id="carousel-2139" tabindex="0">
+          <div class="carouselLoop__track">
+            <div class="shot shot--m"><img src="assets/properties/2139-bainbridge/1-1600.webp" srcset="assets/properties/2139-bainbridge/1-900.webp 900w, assets/properties/2139-bainbridge/1-1600.webp 1600w, assets/properties/2139-bainbridge/1-2200.webp 2200w" sizes="(max-width: 700px) 92vw, 40vw" alt="" loading="lazy" decoding="async" /></div>
+            <div class="shot shot--l"><img src="assets/properties/2139-bainbridge/2-1600.webp" srcset="assets/properties/2139-bainbridge/2-900.webp 900w, assets/properties/2139-bainbridge/2-1600.webp 1600w, assets/properties/2139-bainbridge/2-2200.webp 2200w" sizes="(max-width: 700px) 92vw, 40vw" alt="" loading="lazy" decoding="async" /></div>
+            <div class="shot shot--xl"><img src="assets/properties/2139-bainbridge/7-1600.webp" srcset="assets/properties/2139-bainbridge/7-900.webp 900w, assets/properties/2139-bainbridge/7-1600.webp 1600w, assets/properties/2139-bainbridge/7-2200.webp 2200w" sizes="(max-width: 700px) 92vw, 40vw" alt="" loading="lazy" decoding="async" /></div>
+            <div class="shot shot--s"><img src="assets/properties/2139-bainbridge/13-1600.webp" srcset="assets/properties/2139-bainbridge/13-900.webp 900w, assets/properties/2139-bainbridge/13-1600.webp 1600w, assets/properties/2139-bainbridge/13-2200.webp 2200w" sizes="(max-width: 700px) 92vw, 40vw" alt="" loading="lazy" decoding="async" /></div>
+            <div class="shot shot--l"><img src="assets/properties/2139-bainbridge/35-1600.webp" srcset="assets/properties/2139-bainbridge/35-900.webp 900w, assets/properties/2139-bainbridge/35-1600.webp 1600w, assets/properties/2139-bainbridge/35-2200.webp 2200w" sizes="(max-width: 700px) 92vw, 40vw" alt="" loading="lazy" decoding="async" /></div>
+          </div>
+        </div>
+
+        <button class="carouselLoop__btn carouselLoop__btn--right" type="button" aria-label="Next photos" data-carousel-loop="carousel-2139">
+          <span aria-hidden="true">›</span>
+        </button>
+      </div>
+
+      <div class="propertyMeta">
+        <div class="propertyMeta__top">
+          <h2 class="propertyAddr"><a class="propertyAddrLink" href="properties/2139-bainbridge.html">2139 Bainbridge St</a></h2>
+          <a class="redfinLink" href="https://www.redfin.com/PA/Philadelphia/2139-Bainbridge-St-19146/home/38803906" target="_blank" rel="noopener" aria-label="Open Redfin listing">
+            <span class="redfinIcon" aria-hidden="true"><img src="assets/redfin-r.png" alt="" /></span>
+          </a>
+        </div>
+
+        <div class="propertyMeta__sub">
+          <div class="propertyLine">Status: Contingent</div>
+          <div class="propertyLine">3bd • 4 ba • 2,411 sq ft</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Leaflet JS (map) -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<!-- Site data + shared UI -->
+<script src="data/properties.js"></script>
+<script src="site.js"></script>
+<script src="nav.js"></script>
+
+<script src="map.js"></script>
+</body>
+</html>
